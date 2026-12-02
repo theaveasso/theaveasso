@@ -1,0 +1,19 @@
+---
+layout: default
+---
+<article class="prose">
+  <header class="posthead">
+    {% if page.series %}<div class="where">{{ page.series }}</div>{% endif %}
+    <h1>{{ page.title }}</h1>
+    <div class="where">{{ page.date | date: "%-d %B %Y" }}{% if page.reading %} · {{ page.reading }} min read{% endif %}</div>
+  </header>
+  {{ content }}
+</article>
+{% if page.series %}
+<section class="series">
+  <h2>In this series</h2>
+  <ol>{% assign parts = site.posts | where: "series", page.series | sort: "part" %}{% for p in parts %}
+    <li>{% if p.url == page.url %}<strong>{{ p.title }}</strong>{% else %}<a href="{{ p.url | relative_url }}">{{ p.title }}</a>{% endif %}</li>{% endfor %}
+  </ol>
+</section>
+{% endif %}

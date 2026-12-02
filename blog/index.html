@@ -1,0 +1,18 @@
+---
+layout: default
+title: Blog
+description: Notes on architecture, infrastructure and the trade-offs behind them.
+---
+<header>
+  <h1>Blog</h1>
+  <p class="lede">How I think about architecture: the problem, the options, and what each one costs. Where I have done something in production, I say so.</p>
+</header>
+<ul class="posts">
+{% for post in site.posts %}
+  <li>
+    <div class="where">{{ post.date | date: "%-d %b %Y" }}{% if post.series %} · {{ post.series }}, part {{ post.part }}{% endif %}</div>
+    <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    <p>{{ post.description }}</p>
+  </li>
+{% endfor %}
+</ul>

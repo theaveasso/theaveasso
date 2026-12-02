@@ -1,0 +1,11 @@
+title: Theaveas So
+description: Software engineer in Phnom Penh. Notes on architecture, infrastructure and the systems I build.
+url: https://theaveasso.github.io
+baseurl: /theaveasso
+timezone: Asia/Phnom_Penh
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+permalink: /blog/:title/
+exclude: [README.md, WRITING.md]

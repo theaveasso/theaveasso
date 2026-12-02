@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+<meta name="description" content="{{ page.description | default: site.description }}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+</head>
+<body>
+<main class="page">
+  <nav class="top"><a href="{{ '/' | relative_url }}">Theaveas So</a><span><a href="{{ '/projects/everlast/' | relative_url }}">Projects</a> · <a href="{{ '/blog/' | relative_url }}">Blog</a></span></nav>
+  {{ content }}
+  <footer><p><a href="{{ '/' | relative_url }}">Home</a> · <a href="https://github.com/theaveasso">GitHub</a> · <a href="https://www.linkedin.com/in/theaveasso">LinkedIn</a></p></footer>
+</main>
+</body>
+</html>

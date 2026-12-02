@@ -1,0 +1,9 @@
+<figure class="diagram">
+  <a href="{{ '/assets/diagrams/' | append: include.name | append: '.png' | relative_url }}" title="Open full size">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="{{ '/assets/diagrams/' | append: include.name | append: '-dark.png' | relative_url }}">
+    <img src="{{ '/assets/diagrams/' | append: include.name | append: '.png' | relative_url }}" alt="{{ include.alt }}" loading="lazy">
+  </picture>
+  </a>
+  {% if include.caption %}<figcaption>{{ include.caption }}</figcaption>{% endif %}
+</figure>
