@@ -42,3 +42,4 @@ figcaption{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:
 .result{border-left:3px solid var(--accent);padding-left:14px;font-weight:500}
 .ask{background:var(--accent-soft);border-radius:8px;padding:14px 16px}
 footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:15px}
+.mermaid{margin:1.5rem 0;text-align:center}.mermaid svg{max-width:100%;height:auto}
