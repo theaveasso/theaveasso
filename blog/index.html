@@ -8,7 +8,7 @@ body_class: blog
   <h1>Writing</h1>
   <p class="lede">How I think about systems: the problem, the options, and what each one costs. Where I have done something in production, I say so.</p>
 </header>
-{% include series-list.html descriptions=true %}
+{% include series-list.html descriptions=true heading="h2" %}
 {% assign loose = site.posts | where_exp: "post", "post.series == nil" %}{% if loose.size > 0 %}
 <h2>Other notes</h2>
 <ul class="posts">{% for post in loose %}

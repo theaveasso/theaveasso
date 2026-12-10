@@ -144,7 +144,7 @@ figcaption{color:var(--graphite);font-size:15px;font-style:italic;margin-top:8px
 footer.site{border-top:1px solid var(--rule);padding-top:22px;margin-top:64px;color:var(--graphite);font-size:16px;max-width:var(--text)}
 footer.site p{margin:0 0 6px}
 .blog .series-list{margin-bottom:48px}
-.blog .series-list h3{font-size:24px;font-weight:500}
+.blog .series-list h2{font-size:24px;font-weight:500;margin-bottom:2px}
 .blog .series-list li{margin:0 0 16px}
 .blog .series-list li>a{font-size:19px}
 .blog .series-list li>p{margin:2px 0 0}

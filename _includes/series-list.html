@@ -1,8 +1,2 @@
-{% for series in site.data.series %}{% assign parts = site.posts | where: "series", series.name | sort: "part" %}{% if parts.size > 0 %}
-<div class="series-list">
-  <h3>{{ series.name }}</h3>
-  <p>{{ series.about }}</p>
-  <ol>{% assign prefix = series.name | append: ": " %}{% for post in parts %}{% assign short = post.title %}{% if short contains prefix %}{% assign short = short | remove_first: prefix %}{% assign first = short | slice: 0 | upcase %}{% assign rest = short | slice: 1, 400 %}{% assign short = first | append: rest %}{% endif %}
-    <li><a href="{{ post.url | relative_url }}">{{ short }}</a>{% if include.descriptions %}<p>{{ post.description }}</p>{% endif %}</li>{% endfor %}
-  </ol>
-</div>{% endif %}{% endfor %}
+{% assign known = site.data.series | map: "name" %}{% for series in site.data.series %}{% assign parts = site.posts | where: "series", series.name | sort: "part" %}{% if parts.size > 0 %}{% include series-block.html name=series.name about=series.about posts=parts heading=include.heading descriptions=include.descriptions %}{% endif %}{% endfor %}
+{% assign groups = site.posts | group_by: "series" %}{% for group in groups %}{% if group.name and group.name != "" %}{% unless known contains group.name %}{% assign parts = group.items | sort: "part" %}{% include series-block.html name=group.name posts=parts heading=include.heading descriptions=include.descriptions %}{% endunless %}{% endif %}{% endfor %}

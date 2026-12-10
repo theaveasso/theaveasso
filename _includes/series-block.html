@@ -1,0 +1,7 @@
+{% assign level = include.heading | default: "h3" %}<div class="series-list">
+  <{{ level }}>{{ include.name }}</{{ level }}>
+  {% if include.about %}<p>{{ include.about }}</p>{% endif %}
+  <ol>{% assign prefix = include.name | append: ": " %}{% for post in include.posts %}{% assign short = post.title %}{% if short contains prefix %}{% assign short = short | remove_first: prefix %}{% assign first = short | slice: 0 | upcase %}{% assign rest = short | slice: 1, 400 %}{% assign short = first | append: rest %}{% endif %}
+    <li><a href="{{ post.url | relative_url }}">{{ short }}</a>{% if include.descriptions %}<p>{{ post.description }}</p>{% endif %}</li>{% endfor %}
+  </ol>
+</div>
