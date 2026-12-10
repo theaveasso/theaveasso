@@ -24,11 +24,11 @@ body_class: home
 
   <div class="noted">
     <p>YAD is a distributed key-value store in Go that I'm building while reading <em>Designing Data-Intensive Applications</em>. It has its own LSM-tree storage engine that survives <code>kill -9</code>, and three or five copies kept in sync by my own implementation of Raft, with no consensus library.</p>
-    <aside class="note"><b>205 ms</b>from killing the leader process to a new leader</aside>
+    <aside class="note"><b>~205 ms</b>from killing the leader process to a new leader</aside>
   </div>
 
   <figure class="story-diagram">
-    <div class="scroll">
+    <div class="scroll" tabindex="0" role="region" aria-label="Diagram, scrolls sideways on small screens">
     <svg class="sd" viewBox="100 4 660 214" role="img" aria-label="Three Raft nodes: a leader sends each write to two followers, and the write counts once two of the three nodes have it">
       <line class="thin" x1="430" y1="52" x2="200" y2="150"/>
       <line class="thin" x1="430" y1="52" x2="660" y2="150"/>
@@ -56,7 +56,7 @@ body_class: home
   <div class="noted">
     <p>It found nothing wrong, so I checked that it could: with a deliberately broken server that answers reads from its local copy, the checker flags the stale reads on its first attempt.</p>
   </div>
-  <p class="links"><a href="{{ '/blog/percentiles-not-averages/' | relative_url }}">Read the four-part series</a><a href="https://github.com/theaveasso/YAD" target="_blank" rel="noopener">Source on GitHub</a></p>
+  <p class="links"><a href="{{ '/blog/percentiles-not-averages/' | relative_url }}">Read the series</a><a href="https://github.com/theaveasso/YAD" target="_blank" rel="noopener">Source on GitHub</a></p>
 </section>
 
 <section aria-labelledby="everlast">
@@ -70,7 +70,7 @@ body_class: home
       <aside class="note"><b>~6,000</b>viewers a day</aside>
     </div>
     <figure class="story-diagram">
-      <div class="scroll">
+      <div class="scroll" tabindex="0" role="region" aria-label="Diagram, scrolls sideways on small screens">
       <svg class="sd" viewBox="0 0 860 200" role="img" aria-label="The journey of one video: from the content team's source file, through FFmpeg in the Electron app, into SeaweedFS storage, into a 24/7 channel in OvenMediaEngine, through the CDN, to the MacCMS site and its viewers">
         <path class="line" d="M24,110 C100,110 100,62 176,62 S262,138 340,138 S426,62 506,62 S590,138 668,138 S760,96 836,96"/>
         <circle class="dot" cx="24" cy="110" r="6"/><circle class="dot" cx="176" cy="62" r="6"/><circle class="dot" cx="340" cy="138" r="6"/>
@@ -98,7 +98,7 @@ body_class: home
       <aside class="note"><b>1,300+</b>changes shipped this way, with no major outages</aside>
     </div>
     <figure class="story-diagram">
-      <div class="scroll">
+      <div class="scroll" tabindex="0" role="region" aria-label="Diagram, scrolls sideways on small screens">
       <svg class="sd" viewBox="0 0 860 250" role="img" aria-label="Live traffic during a release: all traffic stays on the old blue version while CI builds and Dokploy starts the new green version, then Traefik moves traffic to green with no gap">
         <text class="soft" x="40" y="24">share of live traffic, from 0 to 100%</text>
         <path class="old" d="M40,40 L560,40 C590,40 596,170 626,170 L40,170 Z"/>
@@ -135,7 +135,7 @@ body_class: home
 
 </div>
 
-<section aria-labelledby="cpp">
+<section aria-labelledby="cpp" class="ruled">
   <h2 id="cpp">C++ and graphics, written by hand</h2>
   <p class="kicker">Personal projects</p>
   <ul class="plain">
@@ -165,7 +165,7 @@ body_class: home
   </dl>
 </section>
 
-<section aria-labelledby="contact" class="closing">
+<section aria-labelledby="contact">
   <h2 id="contact">Get in touch</h2>
   <p class="intro">I'm looking for remote work in platform and infrastructure, full-stack product engineering, or C++ and graphics. Email <a href="mailto:theaveas.so@gmail.com">theaveas.so@gmail.com</a>, or find me on <a href="https://github.com/theaveasso" target="_blank" rel="noopener">GitHub</a> and <a href="https://www.linkedin.com/in/theaveasso" target="_blank" rel="noopener">LinkedIn</a>.</p>
 </section>

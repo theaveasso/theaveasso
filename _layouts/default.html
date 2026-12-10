@@ -11,10 +11,13 @@
 <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
 </head>
 <body>
-<main class="page{% if page.body_class %} {{ page.body_class }}{% endif %}">
-  <nav class="top" aria-label="Site"><a class="home" href="{{ '/' | relative_url }}">Theaveas So</a><span class="sections"><a href="{{ '/#work' | relative_url }}">Work</a><a href="{{ '/blog/' | relative_url }}">Writing</a></span></nav>
+<a class="skip" href="#content">Skip to content</a>
+<div class="page{% if page.body_class %} {{ page.body_class }}{% endif %}">
+  <header class="top"><nav class="top" aria-label="Site"><a class="home" href="{{ '/' | relative_url }}">Theaveas So</a><span class="sections"><a href="{{ '/#work' | relative_url }}">Work</a><a href="{{ '/blog/' | relative_url }}">Writing</a></span></nav></header>
+  <main id="content">
   {{ content }}
+  </main>
   <footer class="site"><p><a href="{{ '/' | relative_url }}">Home</a> · <a href="https://github.com/theaveasso">GitHub</a> · <a href="https://www.linkedin.com/in/theaveasso">LinkedIn</a></p></footer>
-</main>
+</div>
 </body>
 </html>

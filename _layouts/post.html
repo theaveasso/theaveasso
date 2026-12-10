@@ -22,8 +22,9 @@ layout: default
   if (blocks.length) {
     const { default: mermaid } = await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs");
     const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const ink = dark ? "#E6E4DF" : "#1B1F24", paper = dark ? "#15171A" : "#FBFBF9", wash = dark ? "#1D2538" : "#E9EDF6";
-    const blue = dark ? "#8FA8E8" : "#2B4C9B", graphite = dark ? "#9AA0A8" : "#5A6069", rule = dark ? "#2C3036" : "#D9DCE0";
+    const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const ink = token("--ink"), paper = token("--paper"), wash = token("--blue-wash");
+    const blue = token("--blue"), graphite = token("--graphite"), rule = token("--rule");
     mermaid.initialize({ startOnLoad: false, theme: "base", fontFamily: "Newsreader, Georgia, serif", themeVariables: {
       darkMode: dark, background: paper, fontFamily: "Newsreader, Georgia, serif", fontSize: "16px",
       primaryColor: wash, primaryTextColor: ink, primaryBorderColor: blue, lineColor: graphite,

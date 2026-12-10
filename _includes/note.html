@@ -1,1 +1,1 @@
-<aside class="note"><b>{{ include.number }}</b>{{ include.text }}</aside>
+<aside class="note"><b>{{ include.number }}</b>{{ include.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</aside>
