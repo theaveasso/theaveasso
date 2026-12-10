@@ -21,7 +21,15 @@
    {% include diagram.html name="name" alt="What the diagram shows, in one sentence" caption="Optional caption" %}
    ```
 
-5. Link to another post with `{{ '/blog/short-title/' | relative_url }}`.
-6. Push to `main`. GitHub Pages rebuilds the site in a minute or two.
+5. To put a number in the margin next to a paragraph, write this **just before** that paragraph:
+
+   ```liquid
+   {% include note.html number="205 ms" text="from killing the leader to a new leader" %}
+   ```
+
+   On wide screens it sits in the margin beside the paragraph; on phones it shows just above it. Use it for the one number that proves the paragraph, not for decoration.
+
+6. Link to another post with `{{ '/blog/short-title/' | relative_url }}`.
+7. Push to `main`. GitHub Pages rebuilds the site in a minute or two.
 
 Preview locally with `jekyll serve` and open http://localhost:4000/theaveasso/.

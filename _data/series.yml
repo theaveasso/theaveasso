@@ -1,0 +1,4 @@
+- name: "Building a database from scratch"
+  about: "A distributed key-value store in Go, built while reading Designing Data-Intensive Applications."
+- name: "Scaling a web app, step by step"
+  about: "Scaling a web app, one decision at a time."

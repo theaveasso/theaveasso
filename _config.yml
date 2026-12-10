@@ -8,4 +8,4 @@ kramdown:
   input: GFM
   syntax_highlighter: rouge
 permalink: /blog/:title/
-exclude: [README.md, WRITING.md]
+exclude: [README.md, WRITING.md, docs]
