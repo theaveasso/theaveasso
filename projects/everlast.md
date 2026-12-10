@@ -13,7 +13,7 @@ permalink: /projects/everlast/
 
 ## 1. From source file to viewer
 
-{% include diagram.html name="everlast-media" alt="The content team's source files go through an Electron upload app with FFmpeg on their own computer, as HLS, into SeaweedFS storage on our servers; OvenMediaEngine turns files into 24/7 channels; a CDN delivers the streams to the MacCMS web front end and to viewers" %}
+{% include diagrams/everlast-media.html %}
 
 **The problem.** Big video files were uploaded through the browser and nginx, and kept timing out. The servers had old spinning disks, so transcoding on them was slow, and one overloaded legacy server sat in the middle of everything.
 
@@ -23,7 +23,7 @@ permalink: /projects/everlast/
 
 ## 2. Releases with no downtime
 
-{% include diagram.html name="everlast-release" alt="A developer pushes to GitLab CI, which builds an image into Harbor; on Google Cloud, Dokploy pulls the image and tells Traefik to switch traffic from the live blue version to the new green version" %}
+{% include diagrams/everlast-release.html %}
 
 **The problem.** Five Google Cloud instances, 40+ containers and several projects, with releases that had to happen during the day without interrupting viewers.
 
@@ -35,7 +35,7 @@ I am rebuilding this setup from scratch as an open project, so I can show every 
 
 ## 3. An analytics warehouse
 
-{% include diagram.html name="everlast-data" alt="Fifteen MySQL production databases send changes through RabbitMQ into ClickHouse, which holds 62 million rows; Metabase dashboards on top serve the business team" %}
+{% include diagrams/everlast-data.html %}
 
 **The problem.** The old BI system couldn't keep up, and heavy reports competed with production traffic.
 

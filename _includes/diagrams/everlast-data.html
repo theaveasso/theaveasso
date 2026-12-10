@@ -1,0 +1,25 @@
+<figure class="story-diagram">
+<div class="scroll" tabindex="0" role="region" aria-label="Diagram, scrolls sideways on small screens">
+<svg class="sd" viewBox="0 0 760 150" role="img" aria-label="Fifteen production MySQL databases send changes through RabbitMQ into a ClickHouse warehouse holding over 62 million rows; Metabase dashboards on top serve the business team.">
+<defs><marker id="ed-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="box" x="16" y="58" width="124" height="52" rx="4"/>
+<rect class="box" x="12" y="54" width="124" height="52" rx="4"/>
+<rect class="box" x="8" y="50" width="124" height="52" rx="4"/>
+<text x="70" y="73" text-anchor="middle">MySQL × 15</text><text class="soft" x="70" y="90" text-anchor="middle">production</text>
+<rect class="box" x="176" y="50" width="120" height="52" rx="4"/>
+<text x="236" y="73" text-anchor="middle">RabbitMQ</text><text class="soft" x="236" y="90" text-anchor="middle">change stream</text>
+<rect class="box-hot" x="336" y="50" width="130" height="52" rx="4"/>
+<text x="401" y="73" text-anchor="middle">ClickHouse</text><text class="soft" x="401" y="90" text-anchor="middle">62M+ rows</text>
+<rect class="box" x="506" y="50" width="112" height="52" rx="4"/>
+<text x="562" y="73" text-anchor="middle">Metabase</text><text class="soft" x="562" y="90" text-anchor="middle">dashboards</text>
+<rect class="box" x="650" y="50" width="102" height="52" rx="4"/>
+<text x="701" y="73" text-anchor="middle">Business</text><text class="soft" x="701" y="90" text-anchor="middle">team</text>
+<path class="arrow" d="M140,80 L174,80" marker-end="url(#ed-tip)"/>
+<path class="arrow" d="M296,76 L334,76" marker-end="url(#ed-tip)"/>
+<path class="arrow" d="M466,76 L504,76" marker-end="url(#ed-tip)"/>
+<path class="arrow" d="M618,76 L648,76" marker-end="url(#ed-tip)"/>
+<text class="soft" x="401" y="136" text-anchor="middle">checks that the data actually arrived; reports never touch production</text>
+</svg>
+</div>
+<p class="swipe">Swipe sideways to see the whole diagram.</p>
+</figure>

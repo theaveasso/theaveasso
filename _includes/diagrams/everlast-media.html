@@ -1,0 +1,33 @@
+<figure class="story-diagram">
+<div class="scroll" tabindex="0" role="region" aria-label="Diagram, scrolls sideways on small screens">
+<svg class="sd" viewBox="0 0 760 270" role="img" aria-label="The content team's computer runs the Electron upload app, which transcodes source files with FFmpeg into HLS and uploads them to SeaweedFS on our servers. OvenMediaEngine turns the library into 24/7 channels, a CDN caches the streams, and viewers watch through the MacCMS site.">
+<defs><marker id="em-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="group" x="8" y="22" width="292" height="104" rx="6"/>
+<text class="group-label" x="20" y="16">the content team's computer</text>
+<rect class="group" x="330" y="22" width="422" height="104" rx="6"/>
+<text class="group-label" x="342" y="16">our servers</text>
+<rect class="box" x="24" y="50" width="110" height="52" rx="4"/>
+<text x="79" y="73" text-anchor="middle">Source files</text><text class="soft" x="79" y="90" text-anchor="middle">content team</text>
+<rect class="box-hot" x="166" y="50" width="120" height="52" rx="4"/>
+<text x="226" y="73" text-anchor="middle">Upload app</text><text class="soft" x="226" y="90" text-anchor="middle">Electron + FFmpeg</text>
+<rect class="box" x="352" y="50" width="150" height="52" rx="4"/>
+<text x="427" y="73" text-anchor="middle">SeaweedFS</text><text class="soft" x="427" y="90" text-anchor="middle">media storage</text>
+<rect class="box-hot" x="568" y="50" width="168" height="52" rx="4"/>
+<text x="652" y="73" text-anchor="middle">OvenMediaEngine</text><text class="soft" x="652" y="90" text-anchor="middle">library → 24/7 channels</text>
+<rect class="box" x="568" y="188" width="168" height="52" rx="4"/>
+<text x="652" y="211" text-anchor="middle">CDN</text><text class="soft" x="652" y="228" text-anchor="middle">edge cache</text>
+<rect class="box" x="352" y="188" width="150" height="52" rx="4"/>
+<text x="427" y="211" text-anchor="middle">MacCMS</text><text class="soft" x="427" y="228" text-anchor="middle">web front end</text>
+<rect class="box" x="166" y="188" width="120" height="52" rx="4"/>
+<text x="226" y="211" text-anchor="middle">Viewers</text><text class="soft" x="226" y="228" text-anchor="middle">~6,000 a day</text>
+<path class="arrow" d="M134,76 L164,76" marker-end="url(#em-tip)"/>
+<path class="arrow" d="M286,76 L350,76" marker-end="url(#em-tip)"/><text class="soft" x="318" y="68" text-anchor="middle">HLS</text>
+<path class="arrow" d="M502,76 L566,76" marker-end="url(#em-tip)"/><text class="soft" x="534" y="68" text-anchor="middle">files</text>
+<path class="arrow" d="M652,102 L652,186" marker-end="url(#em-tip)"/><text class="soft" x="660" y="150">streams</text>
+<path class="arrow" d="M568,214 L504,214" marker-end="url(#em-tip)"/>
+<path class="arrow" d="M352,214 L288,214" marker-end="url(#em-tip)"/><text class="soft" x="320" y="206" text-anchor="middle">HTTPS</text>
+</svg>
+</div>
+<p class="swipe">Swipe sideways to see the whole diagram.</p>
+<figcaption>Transcoding happens where the file already is; the servers only store, schedule and serve.</figcaption>
+</figure>

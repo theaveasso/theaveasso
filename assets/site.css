@@ -157,3 +157,12 @@ footer.site p{margin:0 0 6px}
 .skip:focus{left:12px}
 .story-diagram .scroll:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
 .home section.ruled{border-top:1px solid var(--rule);padding-top:64px}
+.sd .box{fill:var(--paper);stroke:var(--graphite);stroke-width:1}
+.sd .box-hot{fill:var(--blue-wash);stroke:var(--blue);stroke-width:1.2}
+.sd .box-new{fill:var(--green-wash);stroke:var(--green);stroke-width:1.2}
+.sd .group{fill:none;stroke:var(--graphite);stroke-width:1;stroke-dasharray:4 4;opacity:.7}
+.sd .arrow{stroke:var(--graphite);stroke-width:1.3;fill:none}
+.sd .arrow-dash{stroke:var(--graphite);stroke-width:1.3;fill:none;stroke-dasharray:4 4}
+.sd .tip{fill:var(--graphite)}
+.sd .group-label{fill:var(--graphite);font-style:italic;font-size:13px}
+.prose .story-diagram{margin:1.6em 0 2em}
