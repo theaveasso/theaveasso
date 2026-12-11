@@ -27,7 +27,7 @@ body_class: home
     <aside class="note"><b>~205 ms</b>from killing the leader process to a new leader</aside>
   </div>
 
-  <figure class="story-diagram">
+  <figure class="story-diagram" id="raft-static">
     <div class="scroll" tabindex="0" role="region" aria-label="Diagram, scrolls sideways on small screens">
     <svg class="sd" viewBox="100 4 660 214" role="img" aria-label="Three Raft nodes: a leader sends each write to two followers, and the write counts once two of the three nodes have it">
       <line class="thin" x1="430" y1="52" x2="200" y2="150"/>
@@ -47,6 +47,15 @@ body_class: home
     </svg>
     </div>
     <p class="swipe">Swipe sideways to see the whole diagram.</p>
+  </figure>
+  <figure class="story-diagram raft-demo" id="raft-demo" hidden>
+    <div class="scroll" tabindex="0" role="region" aria-label="Live Raft simulation, scrolls sideways on small screens">
+    <svg class="sd" viewBox="0 0 760 300" aria-label="Five Raft nodes in a ring, with each node's log on the right"></svg>
+    </div>
+    <p class="swipe">Swipe sideways to see the whole diagram.</p>
+    <div class="demo-controls"><button type="button" class="copy demo-write">Write a value</button><button type="button" class="copy demo-reset">Reset</button></div>
+    <p class="demo-status" aria-live="polite"></p>
+    <figcaption>A simulation in your browser that follows the same rules as YAD, including pre-vote, slowed down about eight times. It is not the Go code itself. Click a node to crash or restart it.</figcaption>
   </figure>
 
   <div class="noted">
@@ -170,6 +179,7 @@ body_class: home
   <p class="intro">I'm looking for remote work in platform and infrastructure, full-stack product engineering, or C++ and graphics. Email <a href="mailto:theaveas.so@gmail.com">theaveas.so@gmail.com</a>, or find me on <a href="https://github.com/theaveasso" target="_blank" rel="noopener">GitHub</a> and <a href="https://www.linkedin.com/in/theaveasso" target="_blank" rel="noopener">LinkedIn</a>.</p>
 </section>
 
+<script src="{{ '/assets/raft-demo.js' | relative_url }}" defer></script>
 <script>
 (function(){
   var button=document.getElementById('copy'),email=document.getElementById('email');

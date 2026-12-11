@@ -166,3 +166,15 @@ footer.site p{margin:0 0 6px}
 .sd .tip{fill:var(--graphite)}
 .sd .group-label{fill:var(--graphite);font-style:italic;font-size:13px}
 .prose .story-diagram{margin:1.6em 0 2em}
+.raft-demo .demo-node{cursor:pointer;outline:none}
+.raft-demo .demo-node:focus-visible circle{stroke:var(--blue);stroke-width:3}
+.sd .demo-candidate{fill:var(--blue-wash);stroke:var(--blue);stroke-width:1.5;stroke-dasharray:5 4}
+.sd .demo-crashed{fill:var(--paper);stroke:var(--graphite);stroke-width:1;stroke-dasharray:2 4;opacity:.7}
+.sd .demo-term{font-size:13px}
+.sd .demo-empty{fill:none;stroke:var(--rule);stroke-width:1}
+.sd .demo-stored{fill:var(--paper);stroke:var(--blue);stroke-width:1.5}
+.sd .demo-committed{fill:var(--blue);stroke:var(--blue);stroke-width:1.5}
+.sd .demo-vote-dot{fill:var(--graphite)}
+.raft-demo .demo-controls{display:flex;gap:10px;margin:12px 0 0}
+.raft-demo .demo-status{color:var(--ink);font-size:16px;margin:10px 0 0;max-width:var(--text);min-height:1.6em;font-variant-numeric:lining-nums}
+.story-diagram.demo-narrow .scroll svg{min-width:0}.story-diagram.demo-narrow .swipe{display:none}

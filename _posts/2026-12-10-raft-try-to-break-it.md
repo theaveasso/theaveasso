@@ -176,12 +176,12 @@ In Docker, stopping and starting all three containers kept `color=blue`. The ter
 
 When I restarted a single container, the term jumped from 17 to 23. For about a second after it started, the container couldn't reach anyone. It kept timing out and starting elections **on its own**: term 18, 19, … 22. When the network came up, its big term forced the healthy leader to step down for one more election.
 
-Nothing was lost, since that's exactly the situation terms are designed for, but the leader was replaced for no reason. The standard fix is **pre-vote**: before raising its term, a node asks "would you vote for me?", and a cut-off node gets no answers and leaves its term alone. It's on the list.
+Nothing was lost, since that's exactly the situation terms are designed for, but the leader was replaced for no reason. The standard fix is **pre-vote**: before raising its term, a node asks "would you vote for me?", and a cut-off node gets no answers and leaves its term alone. It's on the list. *Update: it's done, see [Part 5](../raft-pre-vote/).*
 
 ## What's missing on purpose
 
 - **The members are fixed.** Adding or removing a node safely is its own algorithm.
-- **No pre-vote** (see above).
+- **No pre-vote** (see above). *Update: fixed in [Part 5](../raft-pre-vote/).*
 - **Every read still goes through the log.** That's correct but costs a round trip. Faster safe reads are the next optimization, and the nemesis test is ready to check them.
 - **Snapshots are sent as one message** and built by scanning the whole database. Fine for megabytes, not for gigabytes.
 
