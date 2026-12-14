@@ -2,3 +2,5 @@
   about: "A distributed key-value store in Go, built while reading Designing Data-Intensive Applications."
 - name: "Scaling a web app, step by step"
   about: "Scaling a web app, one decision at a time."
+- name: "Building a RAG study assistant"
+  about: "A local study assistant for backend engineering, built while reading Hands-On RAG for Production."
