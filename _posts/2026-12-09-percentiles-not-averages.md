@@ -66,6 +66,18 @@ get   count=2      p50=0s         p99=0s         max=0s
 
 Every operation shows `0s`: an in-memory write is faster than the Windows timer can measure. That changes in the next part, when data goes to disk.
 
+## Update: benchmarking the whole cluster
+
+Much later, the project got benchmarks of the full three-node cluster, driven through its Go client. They found the biggest slowdown in the whole project: [Raft](../raft-kill-the-leader/) waited for a 10 ms timer before sending a new entry, and again before applying it.
+
+| Per operation | Before | After |
+|---|---|---|
+| Write | 20.8 ms | **9.2 ms** |
+| 8 writes in parallel | 7.2 ms | **4.3 ms** |
+| Read-modify-write transaction | 41.6 ms | **31.3 ms** |
+
+An honest footnote, given this post: Go's benchmark tool reports the **average** per operation, exactly the number I warned about above. It's fine for "before vs after on the same machine". For what users actually feel, the cluster's dashboard shows p50 and p99.
+
 ## Next
 
 Chapter 3: storage engines. I'll start with the simplest database possible, an append-only log, then replace it with an LSM tree that survives a crash.

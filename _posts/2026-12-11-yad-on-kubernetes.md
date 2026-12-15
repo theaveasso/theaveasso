@@ -64,6 +64,8 @@ The database was fine. Grafana's data source had a default saying "data arrives 
 
 The lesson: a dashboard can only show what its slowest setting allows. **Before believing a graph, measure the same event one layer down.**
 
+*Update: the dashboard now looks one layer down by itself.* The first metrics answered "how slow are requests?" but not "where does the time go?". `/metrics` now also shows Raft's side (log entries since the last snapshot, the size of its state, and the time spent writing that state on every write) and the storage engine's (memtable size, number and size of files, flushes and compactions). The dashboard has six new panels for them.
+
 ## Keeping it safe on a laptop
 
 - **No credentials in the code.** The Grafana password and the emulator's login come from a `.env` file that git ignores. Change the password there and `make up` restarts Grafana with the new one.

@@ -146,6 +146,12 @@ Everything ran under Go's **race detector**, which flags two goroutines touching
 
 The last one is the lesson I'll keep: **a passing test suite only proves the cases someone thought of.**
 
+## Update: two things I changed later
+
+**A new leader now appends an empty entry.** The Figure 8 rule above has a cost I didn't see for months: until a new leader commits something of its own term, it can't finish what its predecessor started. It showed up much later, when shards were moving between groups. One group's leader committed "delete this shard" with one follower, answered "done", and crashed before the followers heard that it was committed. The new leader had the entry but wasn't allowed to commit it by counting copies. The group was idle, so nothing new was ever proposed, and the shard stayed half-moved forever. A test failed about 1 run in 6 to 25. The fix is the one from the paper: a new leader immediately appends an empty entry of its own term, and committing that commits everything before it. A safety rule had quietly created a liveness hole.
+
+**Raft stopped waiting for its ticker.** Both the "send new entries" loop and the "apply committed entries" loop ran every 10 ms, which is really every ~15.6 ms on Windows. Benchmarks of the whole cluster showed a single write taking 20.8 ms, mostly spent waiting for ticks. Now a proposal or a commit wakes the loop at once. A write takes 9.2 ms.
+
 ## What's missing on purpose
 
 - **Raft's own state lives in memory.** A restarted node comes back empty. Saving the term, the vote and the log to disk is next.

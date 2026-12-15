@@ -85,6 +85,7 @@ What made this harder than it sounds:
 - **Every index moved.** The log in memory no longer starts at entry 1. I first replaced every direct `log[i]` with small helpers (`termAt`, `entryAt`, `lastIndex`) while the photo was always empty and every test stayed green. Only then did snapshots start moving the starting point.
 - **A new message type.** A follower that is too far behind gets the whole photo instead of entries the leader no longer has.
 - **Two fields of the same type, side by side.** Twice I put an *index* where a *term* belonged. Both are plain integers, so the compiler couldn't help; tests at the snapshot boundary caught both.
+- *Update: a big photo never arrived.* Sending a photo had a flat 200 ms deadline, and the leader started a fresh send on every 50 ms heartbeat. A follower needing a 40 MB photo could never catch up: every send was cut off, with more piling up behind it. Now the deadline grows with the photo's size (assuming a slow 10 MB/s link), and only one photo is on its way to a follower at a time.
 
 ## Step 4: apply each write once
 
@@ -183,7 +184,7 @@ Nothing was lost, since that's exactly the situation terms are designed for, but
 - **The members are fixed.** Adding or removing a node safely is its own algorithm.
 - **No pre-vote** (see above). *Update: fixed in [Part 5](../raft-pre-vote/).*
 - **Every read still goes through the log.** That's correct but costs a round trip. Faster safe reads are the next optimization, and the nemesis test is ready to check them.
-- **Snapshots are sent as one message** and built by scanning the whole database. Fine for megabytes, not for gigabytes.
+- **Snapshots are sent as one message** and built by scanning the whole database. Fine for megabytes, not for gigabytes. *Update: tens of megabytes now get through; see Step 3.*
 
 ## Next
 

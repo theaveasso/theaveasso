@@ -94,6 +94,14 @@ After the tests passed, a review found three real problems:
 
 Each fix started with a test that failed first.
 
+## Update: the cluster turned the WAL's sync off
+
+Every WAL write ends by asking the disk to promise the bytes are safe (`fsync`). For a lone engine, that's the whole point. Once this engine sat under [Raft](../raft-kill-the-leader/), it stopped mattering: Raft writes every command to its own file first, and each time a node starts it **rebuilds the engine from Raft** anyway. Nothing the engine's WAL saved is ever read back.
+
+So the cluster now opens the engine with sync off; a lone engine still syncs by default. A single write got 13% faster, and parallel writes 60% faster.
+
+The first time I measured, turning sync off changed **nothing**: a write took 20.7 ms either way. Raft was waiting for a 10 ms timer before doing anything, and that hid every other cost. Fix the slowest step first, then measure again.
+
 ## Next
 
 Chapters 5 and 9: replication and consensus. Three copies of this database on three nodes, kept in sync with Raft, and then kill the leader.
