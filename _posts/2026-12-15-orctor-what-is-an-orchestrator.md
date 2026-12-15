@@ -1,146 +1,63 @@
 ---
 layout: post
-title: "Building orctor, part 1: what an orchestrator is, and the first skeleton"
-description: "I'm building orctor, a small container orchestrator, from scratch in Go. Part 1: the parts every orchestrator has, and the first Go skeleton."
+title: "orctor: a container orchestrator from scratch"
+description: "Why I'm building orctor, a small container orchestrator in Go: the architecture, the one idea every orchestrator is built on, and what I'm deliberately leaving out."
 series: "Building an orchestrator in Go"
 part: 1
-reading: 6
+reading: 3
 ---
 
-I'm building a container orchestrator from scratch in Go. I call it **orctor**.
+I'm building **orctor**, a small container orchestrator in Go. It's a Kubernetes in miniature, aiming for under 3,000 lines.
 
-Think of it as a tiny Kubernetes. It won't be production ready. That's on purpose. The goal is to understand how these systems work inside, by writing every part myself.
+I'm not trying to replace anything. Kubernetes is over 2 million lines, so you don't learn how it works by reading it. You learn it by building the smallest thing that has every real part, and running into the same problems.
 
-I'm using *Build an Orchestrator in Go (From Scratch)* by Tim Boring as a guide. The code is on [GitHub](https://github.com/theaveasso/Orctor).
+Code: [github.com/theaveasso/Orctor](https://github.com/theaveasso/Orctor)
 
-## Why build one?
-
-Kubernetes is over 2 million lines of code. I'm not going to learn it by reading all of that.
-
-A small version is different. orctor aims for under 3,000 lines. Small enough to hold in my head. Big enough to have every real part.
-
-## What is an orchestrator?
-
-An orchestrator runs your containers for you. You say "run this". It decides where, starts it, and restarts it if it dies.
-
-Quick history of how we got here:
-
-1. **One app, one server.** Every app had its own machines and its own install scripts. Lots of waste.
-2. **Virtual machines.** Many VMs on one machine. Better, but each app still needed a full OS.
-3. **Containers + orchestrators.** Many apps share one OS. One tool runs them all.
-
-One thing that clicked for me: **a container is not a small VM.** It has no kernel of its own. It's just a normal process that Linux keeps separate (with namespaces) and limits (with cgroups).
-
-## The parts
-
-Every orchestrator has the same parts. Only the names change.
-
-- **Task** — one container. The smallest piece of work.
-- **Job** — a group of tasks. orctor skips this and only uses tasks.
-- **Scheduler** — picks which machine runs a task.
-- **Manager** — the brain. You talk to it. It tracks every task.
-- **Worker** — the muscle. It runs the containers.
-
-How they connect:
+## Architecture
 
 ```
-   you
-    │  start / stop / status
-    ▼
- Manager ──uses──▶ Scheduler
-    │      ▲
-    │      │ metrics
-    ▼      │
- Worker  Worker  Worker   (as many as you want)
+ user ──HTTP──▶ Manager ──HTTP──▶ Worker ──▶ Docker
+                  │  ▲               │
+          scheduler  └─── state ─────┘
 ```
 
-Same idea in the big systems:
-
-| System | Manager | Worker |
+| orctor | Kubernetes | Nomad |
 |---|---|---|
-| Kubernetes | control plane | kubelet |
-| Nomad | server | client |
-| Google Borg | BorgMaster | Borglet |
+| Manager | control plane (API server, scheduler, controllers) | server |
+| Worker | kubelet | client |
+| Task | pod (roughly) | task |
 
-## How the scheduler picks
+- **The manager** owns decisions: where a task runs, and what the cluster *should* look like.
+- **The worker** owns execution: it runs containers and reports what's *actually* happening.
 
-Three steps. Think of buying a car with $10,000:
+Neither one does the other's job.
 
-1. **Feasibility** — which workers *can* run it? (Which cars are under $10,000?)
-2. **Scoring** — rate each one. (Fuel, safety, colour.)
-3. **Picking** — take the best. (Buy it.)
+## The one idea
 
-Step 2 is where all the smart stuff lives. I'll start simple (round-robin) and do a smarter one later.
+Every orchestrator is built from control loops:
 
-## The first code
+> Store the **desired** state. Observe the **actual** state. Act to close the gap. Repeat.
 
-Today was just the skeleton. Structs and empty methods. No logic yet.
+orctor has this at two levels:
+- The **worker** reconciles its queue (desired) against its own record of containers (actual).
+- The **manager** reconciles what it has scheduled against what the workers report.
+
+Most of the interesting bugs live in the gap between those two views.
+
+A task's lifecycle is a small state machine. Every move is checked against an explicit table, so an invalid move like `Completed → Running` is rejected:
 
 ```
-orctor/
-├── cmd/main.go
-└── internal/
-    ├── task/       Task, State, TaskEvent
-    ├── manager/    Manager
-    ├── worker/     Worker
-    ├── scheduler/  Scheduler interface
-    ├── node/       Node (a machine)
-    └── queue/      a small task queue
+Pending → Scheduled → Running → Completed
+              └─────────┴─────→ Failed
 ```
 
-### Task
+## Deliberately out of scope
 
-A task has an ID, an image to run, how much memory and disk it needs, and a state:
+- **Highly available manager.** That needs consensus. I've built Raft before ([three replicas, then kill the leader]({{ '/blog/raft-kill-the-leader/' | relative_url }})), so orctor runs one manager. If it dies, running containers keep running; only new work stops.
+- **Persistence, auth, service discovery, networking.** Each is a project of its own.
 
-```go
-type State int
+## The series
 
-const (
-	Pending State = iota
-	Scheduled
-	Running
-	Completed
-	Failed
-)
-```
-
-Every task moves through these states. Later chapters decide which moves are allowed.
-
-### Manager and worker
-
-Both hold a **queue** of tasks:
-
-- The manager's queue: tasks waiting to be sent to a worker.
-- The worker's queue: tasks waiting to start.
-
-```go
-type Worker struct {
-	Name      string
-	Queue     queue.Queue[task.Task]
-	Db        map[uuid.UUID]*task.Task
-	TaskCount int
-}
-```
-
-### Scheduler
-
-Just an interface for now. The three steps from above:
-
-```go
-type Scheduler interface {
-	SelectCandidateNodes()
-	Score()
-	Pick()
-}
-```
-
-## What I'm leaving out
-
-To keep it small, orctor skips:
-
-- **Running more than one manager.** That needs consensus, like Raft. I've built Raft before for my database: [three copies with Raft, then kill the leader]({{ '/blog/raft-kill-the-leader/' | relative_url }}). For now orctor keeps one manager. If it dies, workers keep running their tasks, but no new tasks get in. Fine for learning.
-- Service discovery, load balancing, and security.
-
-## Next
-
-Part 2: make a task actually run. That means talking to Docker from Go: start a container, stop it, check on it.
+1. **This post:** what and why
+2. [The worker]({{ '/blog/orctor-worker/' | relative_url }}): running containers, and the reconcile loop
+3. [The control plane]({{ '/blog/orctor-control-plane/' | relative_url }}): manager, APIs and scheduling over HTTP

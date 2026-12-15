@@ -1,206 +1,107 @@
 ---
 layout: post
-title: "Building orctor, part 3: the worker"
-description: "orctor's worker now takes tasks off a queue and starts or stops their containers. Part 3: desired state vs current state, a small state table, RunTask in four blocks, and testing it all without Docker."
+title: "orctor: the worker"
+description: "The orctor worker: a narrow runtime interface over Docker, idempotent stops, an explicit state machine, and a reconcile loop that never holds a lock across I/O."
 series: "Building an orchestrator in Go"
-part: 3
-reading: 6
+part: 2
+reading: 4
 ---
 
-In [part 2]({{ '/blog/orctor-docker-runtime/' | relative_url }}) orctor learned to run a container. Now the **worker** uses that to do its job: take tasks, start them, stop them.
+The worker has one job: make the containers on its machine match what it has been asked for. This post covers the four decisions that shape it.
 
-The code is on [GitHub](https://github.com/theaveasso/Orctor).
+Code: [internal/worker](https://github.com/theaveasso/Orctor/tree/main/internal/worker), [internal/runtime](https://github.com/theaveasso/Orctor/tree/main/internal/runtime)
 
-## The idea: wanted vs have
+## 1. A narrow runtime seam
 
-The worker keeps two things:
+The worker never imports Docker. It depends on three methods:
 
-- **Queue** = what the manager **wants**. "Put task X in state S."
-- **Db** = what the worker **has**. Every task it has seen, and its current state.
+```go
+type Runtime interface {
+	Run(ctx context.Context, cfg task.Config) (containerID string, err error)
+	Stop(ctx context.Context, containerID string) error
+	Inspect(ctx context.Context, containerID string) (task.State, error)
+}
+```
+
+This buys two things. Worker logic is tested against a fake runtime: no Docker, and it runs under `-race`. And containerd or Podman would be one new package, with the worker unchanged.
+
+The Docker implementation is where the platform quirks stay contained:
+- An image pull isn't finished until its stream is read to the end.
+- An empty restart policy has to be sent as `"no"`.
+- CPU limits are in nano-CPUs.
+- If start fails after create, `Run` still returns the container ID, so the caller can clean up.
+
+## 2. Stop is idempotent
+
+```go
+if _, err := d.client.ContainerStop(ctx, id, client.ContainerStopOptions{}); err != nil {
+	if cerrdefs.IsNotFound(err) {
+		return nil // already gone: the goal is reached
+	}
+	return fmt.Errorf("docker stop %s: %w", id, err)
+}
+```
+
+Over a network, the manager can't tell "the stop failed" from "the stop worked but the reply was lost". So it retries, and every retry has to be safe. Treating NotFound as success is what makes it safe.
+
+`Inspect` follows the same rule: translate to a small, closed set of states, and refuse to guess. An exit code of 0 with `OOMKilled` is a **Failed** task. A Docker state orctor doesn't know is an **error**, never a default.
+
+## 3. Desired vs actual, with explicit transitions
 
 ```go
 type Worker struct {
-	Name      string
-	Queue     queue.Queue[task.Task]   // wanted
-	Db        map[uuid.UUID]*task.Task // have
-	TaskCount int
-	Runtime   runtime.Runtime
+	mu    sync.Mutex
+	Queue queue.Queue[task.Task]   // desired: "put task X in state S"
+	Db    map[uuid.UUID]*task.Task // actual: what this worker has done
+	// ...
 }
 ```
 
-The worker's job is to close the gap between the two. One task at a time.
-
-This is a tiny version of how Kubernetes works. You say what you want. A loop keeps making it true.
-
-## Which moves are allowed
-
-A task can't jump anywhere it likes. A finished task shouldn't start again. A running task shouldn't go back to pending.
-
-So there's a table of allowed moves:
+Each loop iteration takes one request, compares it with what the worker knows, checks the move against the transition table, and acts:
 
 ```go
-var transitions = map[State][]State{
-	Pending:   {Scheduled},
-	Scheduled: {Scheduled, Running, Failed},
-	Running:   {Running, Completed, Failed},
-	Completed: {},
-	Failed:    {},
+if !task.ValidStateTransition(current.State, queued.State) {
+	return fmt.Errorf("task %s: %s -> %s: %w", queued.ID, current.State, queued.State, ErrInvalidTransition)
 }
-
-func ValidStateTransition(src, dst State) bool {
-	return slices.Contains(transitions[src], dst)
-}
-```
-
-One row looks odd: **Scheduled → Scheduled**. It's needed.
-
-The first time the worker sees a task, it saves the queued copy into Db. Now both copies say Scheduled. Without that row, every new task would be rejected.
-
-## Start and stop
-
-Two small helpers. Both talk to the runtime, never to Docker directly.
-
-**StartTask:** run the container, save the result.
-
-- Worked → state is **Running**, save the container ID.
-- Failed → state is **Failed**. Still save the container ID if there is one, so it can be cleaned up.
-
-**StopTask:** stop the container, then mark the task **Completed**.
-
-- If the stop fails, the task keeps its old state. That way it can be retried.
-- If I marked it Completed anyway, the worker would think the container is gone while it's still running.
-
-## RunTask, in four blocks
-
-This is the heart of the worker. It was also the hardest function so far for me: four ideas meet in one place. Split into blocks, each one is small.
-
-**1. Get a task, or stop.**
-
-```go
-queued, ok := w.Queue.Dequeue()
-if !ok {
-	return nil // nothing to do
-}
-```
-
-**2. Find what we already know about it.**
-
-```go
-persisted, seen := w.Db[queued.ID]
-if !seen {
-	persisted = &queued
-	w.Db[queued.ID] = persisted
-}
-```
-
-**3. Is this move allowed?**
-
-```go
-if !task.ValidStateTransition(persisted.State, queued.State) {
-	return fmt.Errorf("worker task %s: %s -> %s: %w",
-		queued.ID, persisted.State, queued.State, ErrInvalidTransition)
-}
-```
-
-**4. Do it.**
-
-```go
 switch queued.State {
 case task.Scheduled:
 	return w.StartTask(ctx, queued)
 case task.Completed:
-	return w.StopTask(ctx, *persisted)
-default:
-	return fmt.Errorf("worker task %s: don't know how to reach %s", queued.ID, queued.State)
+	return w.StopTask(ctx, current) // the worker's copy has the container ID
 }
 ```
 
-Every block can leave early with `return`. The happy path is whatever's left at the bottom.
+That last line is a design point: a stop request carries only a task ID. Only the worker knows which container that task maps to, so the stop has to use the worker's own record, not the request.
 
-### The one design question
+A failed stop leaves the task in its old state on purpose. That way it's retried, and it isn't marked Completed while the container is still running.
 
-Look at the stop case: `StopTask(ctx, *persisted)`, not `queued`.
+## 4. Never hold a lock across I/O
 
-A stop request from the manager just says "stop task X". It doesn't know the container ID. Only the worker knows that, in its Db. So the stop has to use the worker's own copy.
-
-## A Go thing I learned: `v, ok := m[key]`
-
-A map lookup can return two values:
-
-```go
-persisted, seen := w.Db[queued.ID]
-```
-
-- Key is there → the value, and `true`.
-- Key is missing → the zero value (here `nil`), and `false`.
-
-Why not just check the value? Because "missing" and "stored a zero" look the same:
+The worker's API handlers, the run loop and the stats collector all touch `Db` at the same time. The rules:
+- Lock every access.
+- Copy data out instead of sharing pointers.
+- **Release the lock before calling Docker.**
 
 ```go
-counts := map[string]int{"a": 0}
-counts["a"] // 0, stored
-counts["b"] // 0, missing!
+w.mu.Lock()
+queued, ok := w.Queue.Dequeue()
+// ... look up, copy into current ...
+w.mu.Unlock()
+
+w.StartTask(ctx, queued) // may take a minute to pull an image
 ```
 
-The same `, ok` shape shows up in three places in Go: map lookups, type assertions, and channel receives. My queue's `Dequeue()` uses it too. "Nothing there" is a normal answer, not an error.
+If the lock were held during a 49-second image pull, every `GET /tasks` would hang for 49 seconds. Getting this wrong showed up twice during the build: once as a deadlock (an early return that skipped `Unlock`), and once as a hang (a helper locking a mutex its caller already held). The worker's tests now run under `-race` as a matter of course.
 
-## Testing without Docker
-
-This is where the runtime interface from part 2 pays off. The tests use a fake:
-
-```go
-type fakeRuntime struct {
-	runErr  error
-	runs    []task.Config
-	stopped []string
-}
-
-func (f *fakeRuntime) Run(_ context.Context, cfg task.Config) (string, error) {
-	f.runs = append(f.runs, cfg)
-	if f.runErr != nil {
-		return "", f.runErr
-	}
-	return "container-1", nil
-}
-```
-
-It records what the worker asked for. Five tests, no Docker needed:
-
-1. Empty queue does nothing.
-2. A new Scheduled task starts and ends up Running.
-3. A Completed task stops **the container the worker already knows**.
-4. An invalid move (Running → Pending) is rejected, and the runtime is never called.
-5. A failed start is recorded as Failed.
-
-Test 3 is the one that checks the design question above.
-
-## Running it for real
-
-A small demo in `cmd/main.go`: start a web server, wait 30 seconds, stop it.
+## Running it
 
 ```
-starting task b879ef30-a5ef-42e2-a079-b84f6d6a14b1
 docker pulling strm/helloworld-http
 docker pulled strm/helloworld-http in 2.505s
-task b879ef30-... running in container a112859bfbe2
-running for 30s (Ctrl+C to stop early)
-stopping task b879ef30-...
-task b879ef30-... stopped, container a112859bfbe2 removed
+task b879ef30 running in container a112859bfbe2
+task b879ef30 stopped, container a112859bfbe2 removed
 ```
 
-While it runs, `docker ps` shows the port, and the page says `Hello from a112859bfbe2`.
+Containers are named `orctor-<task-id-prefix>`. Fixed names collide as soon as two tasks run at once.
 
-## Three small lessons from running it
-
-**1. Silence looks like a hang.**
-The very first run sat for 49 seconds with no output. It was downloading the image. Now the runtime logs one line before the pull and one after, with the time. Later runs say `pulled in 2.5s`, so I know right away if a slow start is the download or something else.
-
-**2. Ctrl+C still has to clean up.**
-Stopping early cancels the main context. If the stop used that same context, it would fail instantly and leave the container running. So the stop uses a fresh `context.Background()`.
-
-**3. Fixed names collide.**
-The demo names its container `orctor-test-1`. Two runs at the same time failed with "name already in use". Real orchestrators add a random suffix, like Kubernetes' `web-7d9f8c-x2k4p`. orctor will do the same, using part of the task ID.
-
-## Next
-
-Right now I call `AddTask` and `RunTask` by hand in `main.go`. Next, the worker gets an **HTTP API**, so the manager can send it tasks over the network.
+**Next:** [the control plane]({{ '/blog/orctor-control-plane/' | relative_url }}), where the manager drives many of these workers over HTTP.
