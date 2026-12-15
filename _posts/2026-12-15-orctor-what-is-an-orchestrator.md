@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Building orctor, part 1: what an orchestrator is, and the first skeleton"
-description: "I'm building orctor, a small container orchestrator, from scratch in Go. Part 1: the parts every orchestrator has, the first Go skeleton, and why I wrote my own queue instead of using a library."
+description: "I'm building orctor, a small container orchestrator, from scratch in Go. Part 1: the parts every orchestrator has, and the first Go skeleton."
 series: "Building an orchestrator in Go"
 part: 1
 reading: 6
@@ -85,7 +85,7 @@ orctor/
     ├── worker/     Worker
     ├── scheduler/  Scheduler interface
     ├── node/       Node (a machine)
-    └── queue/      my own queue
+    └── queue/      a small task queue
 ```
 
 ### Task
@@ -133,39 +133,6 @@ type Scheduler interface {
 	Pick()
 }
 ```
-
-## Why I wrote my own queue
-
-The book uses a queue library. I swapped it for my own. Three reasons:
-
-1. **The library is old.** Last update in 2013.
-2. **It isn't typed.** It hands back `interface{}`, so every read needs a cast. Get the cast wrong and it crashes at runtime.
-3. **It's tiny.** With Go generics, my own version is about 20 lines.
-
-Here's the part that does the work:
-
-```go
-func (q *Queue[T]) Dequeue() (v T, ok bool) {
-	if len(q.items) == 0 {
-		return v, false
-	}
-
-	v = q.items[0]
-
-	var zero T
-	q.items[0] = zero // let the GC free it
-
-	q.items = q.items[1:]
-	return v, true
-}
-```
-
-Two small things I learned:
-
-- **Return `ok` instead of panicking.** An empty queue is normal. The worker just has nothing to do. Same pattern as reading a Go map.
-- **Clear the old slot.** `items[1:]` doesn't free anything. The old item is still in memory. If it's a pointer, the garbage collector can never clean it up. Setting it to zero fixes that.
-
-Now `Dequeue()` returns a real `task.Task`. If I mix up types, the compiler catches it, not production.
 
 ## What I'm leaving out
 
