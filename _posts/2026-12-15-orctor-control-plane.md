@@ -106,4 +106,4 @@ manager: sent stop for task 36cc26b6 to localhost:5555
 task 36cc26b6 stopped, container d0a88b651a5a removed
 ```
 
-**Next:** failure. What should the manager do when a task dies?
+**Next:** [when tasks die]({{ '/blog/orctor-when-tasks-die/' | relative_url }}): health checks and restarts.
