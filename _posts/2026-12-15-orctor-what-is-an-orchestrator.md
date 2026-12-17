@@ -62,3 +62,4 @@ Pending → Scheduled → Running → Completed
 2. [The worker]({{ '/blog/orctor-worker/' | relative_url }}): running containers, and the reconcile loop
 3. [The control plane]({{ '/blog/orctor-control-plane/' | relative_url }}): manager, APIs and scheduling over HTTP
 4. [When tasks die]({{ '/blog/orctor-when-tasks-die/' | relative_url }}): health checks, restarts, and timing bugs
+5. [Retries and failure thresholds]({{ '/blog/orctor-retries-and-thresholds/' | relative_url }}): when to try again, and when to give up

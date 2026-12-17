@@ -94,4 +94,4 @@ Each restart is checked on its own new port. The healthy task is never touched.
 - **Backoff instead of a flat cap.** Three restarts 15 s apart, then nothing. Kubernetes' CrashLoopBackOff waits 10 s, 20 s, 40 s… up to 5 minutes, and never fully gives up.
 - **A visible "gave up" state.** After 3 restarts, an unhealthy task still shows Running. It should say why it was abandoned.
 
-**Next:** a scheduler that uses worker metrics instead of round-robin.
+**Next:** [retries and failure thresholds]({{ '/blog/orctor-retries-and-thresholds/' | relative_url }}).
